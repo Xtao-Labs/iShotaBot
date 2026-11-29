@@ -22,6 +22,7 @@ from scheduler import add_delete_message_job, scheduler
     filters.incoming
     & filters.text
     & filters.regex(r"\b(?:av(\d)|BV(\w{10}))|b23\.tv")
+    & (filters.user(bili_auth_user) | filters.chat(bili_auth_chat))
     & ~(
         filters.command(["download", "bilibili_fav"])
         & (filters.user(bili_auth_user) | filters.chat(bili_auth_chat))

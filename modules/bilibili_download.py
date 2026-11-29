@@ -8,6 +8,7 @@ from defs.bilibili_download import audio_download, go_download
 from defs.glover import bili_auth_chat, bili_auth_user, bilifav_channel_username
 from init import bot
 from models.services.bilifav import BiliFavAction
+from models.services.parse_mode import parse_mode_filter
 
 
 @bot.on_message(
@@ -44,7 +45,12 @@ async def bili_download_resolve(_: Client, message: Message):
     bot.loop.create_task(go_download(video, p_num, m))
 
 
-@bot.on_message(filters.incoming & filters.text & filters.regex(r"audio/au(\d{1,12})"))
+@bot.on_message(
+    filters.incoming
+    & filters.text
+    & filters.regex(r"audio/au(\d{1,12})")
+    & parse_mode_filter
+)
 async def bili_audio_download_resolve(_: Client, message: Message):
     p = re.compile(r"au(\d{1,12})")
     audio_number = p.search(message.text)

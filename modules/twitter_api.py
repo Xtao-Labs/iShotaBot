@@ -6,9 +6,15 @@ from pyrogram.types import Message
 
 from defs.fix_twitter_api import Reply, process_url
 from init import bot
+from models.services.parse_mode import parse_mode_filter
 
 
-@bot.on_message(filters.incoming & filters.text & filters.regex(r"(x|twitter).com/"))
+@bot.on_message(
+    filters.incoming
+    & filters.text
+    & filters.regex(r"(x|twitter).com/")
+    & parse_mode_filter
+)
 async def twitter_share(_: Client, message: Message):
     text = message.text
     if not text:

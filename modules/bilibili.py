@@ -15,6 +15,7 @@ from defs.bilibili import (
 from defs.button import Button, gen_button
 from defs.glover import bili_auth_chat, bili_auth_user
 from init import bot
+from models.services.parse_mode import parse_mode_filter
 from scheduler import add_delete_message_job, scheduler
 
 
@@ -22,11 +23,11 @@ from scheduler import add_delete_message_job, scheduler
     filters.incoming
     & filters.text
     & filters.regex(r"\b(?:av(\d)|BV(\w{10}))|b23\.tv")
-    & (filters.user(bili_auth_user) | filters.chat(bili_auth_chat))
     & ~(
         filters.command(["download", "bilibili_fav"])
         & (filters.user(bili_auth_user) | filters.chat(bili_auth_chat))
     )
+    & parse_mode_filter
 )
 async def bili_resolve(_: Client, message: Message):
     """
@@ -60,7 +61,10 @@ async def bili_resolve(_: Client, message: Message):
 
 
 @bot.on_message(
-    filters.incoming & filters.text & filters.regex(r"t.bilibili.com/([0-9]*)")
+    filters.incoming
+    & filters.text
+    & filters.regex(r"t.bilibili.com/([0-9]*)")
+    & parse_mode_filter
 )
 async def bili_dynamic(_: Client, message: Message):
     # sourcery skip: use-named-expression

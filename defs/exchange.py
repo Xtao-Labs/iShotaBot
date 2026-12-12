@@ -1,8 +1,12 @@
+import httpx
+
 from init import request
 
 
 class Exchange:
     API = "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/"
+    # Same JSON layout, ECB reference rates; only asked when the API above fails.
+    FALLBACK_API = "https://allratestoday.com/api/compat/currency-api/latest/v1/"
 
     def __init__(self):
         self.inited = False
@@ -44,11 +48,8 @@ class Exchange:
             return "FromError"
         if self.currencies.count(TO) == 0:
             return "ToError"
-        endpoint = self.API + f"currencies/{FROM.lower()}.json"
         try:
-            req = await request.get(endpoint)
-            rate_data = req.json()
-            rate = rate_data[FROM.lower()][TO.lower()]
+            rate = await self.get_rate(FROM.lower(), TO.lower())
             return (
                 f'<emoji id="5451882707875276247">🕯</emoji> {num} {FROM} = <b>{round(num * rate, 2)} {TO}</b>\n'
                 f'<emoji id="5229064374403998351">🛍</emoji> Rate: <b>{round(1.0 * rate, 6)}</b>'
@@ -56,6 +57,17 @@ class Exchange:
         except Exception as e:
             print(e)
             return "请求 API 发送错误。"
+
+    async def get_rate(self, from_: str, to: str) -> float:
+        last_error = None
+        for api in (self.API, self.FALLBACK_API):
+            try:
+                req = await request.get(api + f"currencies/{from_}.json")
+                req.raise_for_status()
+                return req.json()[from_][to]
+            except (httpx.HTTPError, ValueError, KeyError) as e:
+                last_error = e
+        raise last_error
 
 
 exchange_client = Exchange()
